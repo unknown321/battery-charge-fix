@@ -1,0 +1,3 @@
+on post-fs-data
+    insmod /system/vendor/unknown321/modules/bcf.ko
+    rmmod /system/vendor/unknown321/modules/bcf.ko

@@ -1,0 +1,7 @@
+.idea
+kernel
+*.tar.gz
+product_info
+release
+*.ko
+LICENSE

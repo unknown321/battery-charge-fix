@@ -1,0 +1,11 @@
+.tmp_versions
+*.ko
+*.tar.gz
+kernel/
+*.o
+*.mod.c
+*.cmd
+*.order
+*.symvers
+
+.idea
