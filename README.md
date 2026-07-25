@@ -38,19 +38,13 @@ Device will restart twice during installation.
 
 See [INSTALL.md](./INSTALL.md)
 
----
-
 ## Uninstall
 
 Run installer, select "Uninstall" action, follow instructions.
 
----
-
 ## How?
 
 See [HOW.md](./HOW.md)
-
----
 
 ## Other projects for these DAPs
 

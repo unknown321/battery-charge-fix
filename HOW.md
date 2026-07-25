@@ -16,7 +16,7 @@ image. I decided to play the game and bought another one from another manufactur
 
 <img src="images/battery.png" width="50%">
 
-Store page stated A35-A45-A55, but the label says otherwise. It, too, gave me temperature icon despite being room
+Store page stated A35/A45/A55, but the label says otherwise. It, too, gave me temperature icon despite being room
 temperature. Some sources mentioned that it might be caused by wrong choice of resistors, which are different for A55
 and older models; I am not good with electronic parts that small, so this path was closed.
 
@@ -30,8 +30,21 @@ Let's grab kernel source [here, linux-kernel-3.10.26.tar.gz][1].
 
 Source file is `./drivers/power/bq24262_wmport/bq24262_wmport.c` and it has a `DEBUG_IGNORE_BATTERY_TEMP_ENABLE`
 variable used in `bq24262_wmport_status_read`, which forces the driver to ignore all temperature-related issues and
-reports it as "Good". Unfortunately, this variable is set to 0 in production build and there is no user-friendly way to
-control it in the runtime.
+reports it as "Good":
+
+```c++
+if ((DEBUG_IGNORE_BATTERY_TEMP_ENABLE == 0) || ((bq24262_wmport_debug&DEBUG_FLAG_IGNORE_BATTERY_TEMP) == 0)) {
+  if (bc->config_ptr!=NULL && bc->config_ptr->notify_health){
+      switch (battery_temp_state) {
+      case BQ24262_WMPORT_BATTERY_TEMP_STATE_NORMAL:
+          ...
+  } else {
+      battery_temp_state = BQ24262_WMPORT_BATTERY_TEMP_STATE_NORMAL;
+  }
+```
+
+Unfortunately, this variable is set to 0 in production build and there is no user-friendly way to control it in the
+runtime.
 
 ### Rebuild the module?
 
@@ -86,8 +99,8 @@ $ binwalk -e zimage
 # produces _zimage.extracted/3D14
 ```
 
-At this point we can load it into Ghidra. However, there are no symbols and all addresses are wrong - strings are never
-referenced. The base address is wrong, let's find it:
+At this point we can load `_zimage.extracted/3D14` into Ghidra. However, there are no symbols and all addresses are
+wrong - strings are never referenced. The base address is wrong, let's find it:
 
 ```shell
 # on device
@@ -106,6 +119,7 @@ Compile, push, `insmod` and reattach USB cable - it just works.
 
 ```shell
 cat /sys/devices/platform/mt-i2c.2/i2c-2/2-006b/power_supply/battery/uevent
+
 POWER_SUPPLY_NAME=battery
 POWER_SUPPLY_STATUS=Charging
 POWER_SUPPLY_HEALTH=Good
@@ -124,9 +138,9 @@ action from software like "okay, you are charged, stop accepting the current for
 
 ### Notes
 
-  - adb was enabled with [wampy][3]
-  - kernel module was not tested with Walkman One or other firmware versions
+- kernel module was not tested with Walkman One or other firmware versions
+- adb was enabled with [wampy][3]
 
 [1]: https://oss.sony.net/Products/Linux/Audio/NW-A57.html
-[2]: https://docs.kernel.org/trace/kprobes.html 
+[2]: https://docs.kernel.org/trace/kprobes.html
 [3]: https://github.com/unknown321/wampy
