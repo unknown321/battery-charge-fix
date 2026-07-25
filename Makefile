@@ -51,7 +51,7 @@ release-clean:
 release: release-clean build
 	$(MAKE) -C nw-installer OUTFILE=$(PRODUCT).uninstaller.exe APPNAME=$(PRODUCT)-uninstaller $(DEVICES) USERDATA_FILENAME=userdata.uninstaller.tar.gz build
 	mkdir -p release/uninstaller
-	cd nw-installer/installer/nw-a50/ && tar -czvf ../../../release/uninstaller/nw-a50.tar.gz NW_WM_FW.UPG && rm NW_WM_FW.UPG
+	cd nw-installer/installer/nw-a50/ && tar -czvf ../../../release/uninstaller/nw-a50.uninstaller.tar.gz NW_WM_FW.UPG && rm NW_WM_FW.UPG
 
 	mkdir -p release/installer
 	$(MAKE) -C nw-installer OUTFILE=$(PRODUCT).exe APPNAME=$(PRODUCT) build $(DEVICES) win
